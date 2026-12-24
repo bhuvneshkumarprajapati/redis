@@ -1,0 +1,18 @@
+name: Redis CLI integration for PR 16601
+on:
+  push:
+    branches: [ci/redis-cli-16601]
+permissions:
+  contents: read
+jobs:
+  redis-cli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: d6a3e64d3c0fcafccbf87cbb8b0dde222e4a994c
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y tcl8.6 tclx
+      - run: make -j4 MALLOC=libc OPTIMIZATION=-O1 REDIS_CFLAGS=-Werror
+      - run: ./runtest --single integration/redis-cli --clients 1 --dump-logs
